@@ -1,26 +1,129 @@
-from models import User, FantasyTeam, init_db
+from models import User, FantasyTeam, FantasyLeague, init_db
 from sqlalchemy import select, exists
-from datetime import date
+from datetime import date, datetime
+from draftdateeval import checkDates
 
-def newUser(email:str, session):
+# user funcs
+def newUser(email: str, session):
+    new = User(email=email)
+
     try:
-        new = User(email=email)
         session.add(new)
         session.commit()
-    except Exception as e:
-        raise RuntimeError("Error adding new user. ", e)
+    except Exception:
+        raise RuntimeError("Error adding new user. ")
 
-def userVerifyEmail(userId:str, session):
+
+def userVerifyEmail(userId: str, session):
     user = session.get(User, userId)
 
-    if user:
-        try:
-            user.verifiedEmail = True
-            session.commit
-        except Exception as e:
-            raise RuntimeError("Error verifing user. ", e)
-        
     if not user:
         raise RuntimeError("User Dosn't Exist!")
 
-def newFantasyTeam(userId, teamName, session):
+    try:
+        user.verifiedEmail = True
+        session.commit()
+    except Exception:
+        raise RuntimeError("Error verifing user. ")
+
+
+# league funcs 
+
+def newLeague(userId, name, session):
+    owner = session.get(User, userId)
+
+    if not owner:
+        raise RuntimeError("UserID Invalid!")
+
+    new = FantasyLeague(
+        name=name,
+        owner=owner
+    )
+
+    try:
+        session.add(new)
+        session.commit()
+    except Exception:
+        raise RuntimeError("Error adding new league. ")
+
+def closeLeague(leagueId, userId, session):
+    user = session.get(User, userId)
+    league = session.get(FantasyLeague, leagueId)
+
+    if not user or not league:
+        raise RuntimeError("UserID or LeagueID Invalid!")
+
+    if league.owner.id != user.id:
+        raise RuntimeError("User not league owner!")
+    
+    try:
+        league.active = False
+        league.joinable = False
+        session.commit()
+    except Exception:
+        raise RuntimeError("Error leaving league.")
+
+def joinLeague(userId, leagueId, teamName, session):
+    user = session.get(User, userId)
+    league = session.get(FantasyLeague, leagueId)
+
+    if not user or not league:
+        raise RuntimeError("UserID or LeagueID Invalid!")
+
+    if not league.joinable or not league.active:
+        raise RuntimeError("League cannot be joined")
+
+    new = FantasyTeam(
+        name = teamName,
+        user = user,
+        league = league,
+    )
+    try:
+        league.members.append(user)
+        league.teams.append(new)
+        session.add(new)
+        session.commit()
+    except Exception:
+        raise RuntimeError("Error joining league.")
+
+def leaveLeague(userId, leagueId, teamId, session):
+    user = session.get(User, userId)
+    league = session.get(FantasyLeague, leagueId)
+    team = session.get(FantasyTeam, teamId)
+
+    if not user or not league or not team:
+        raise RuntimeError("UserID or LeagueID or TeamID Invalid!")
+
+    if user.id == league.owner.id:
+        raise RuntimeError("Owner cannot leave own league")
+
+    try:
+        league.members.remove(user)
+        league.teams.remove(team)
+        team.active = False
+        session.commit()
+    except Exception:
+        raise RuntimeError("Error leaving league.")
+
+def setDraft(userId, leagueId, draftTime:datetime, session):
+    user = session.get(User, userId)
+    league = session.get(FantasyLeague, leagueId)
+
+    if not user or not league:
+        raise RuntimeError("UserID or LeagueID or TeamID Invalid!")
+    
+    if user.id != league.owner.id:
+        raise RuntimeError("User dosn't own league!")
+
+    if not checkDates(draftTime):
+        raise RuntimeError("Draft Date too late! (hey that rhymes)")
+
+    try:
+        league.draftDate=draftTime
+        league.joinable = False
+        league.randomizeDraft()
+        session.commit()
+    except Exception:
+        raise RuntimeError("Error setting draft order")
+
+    

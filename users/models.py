@@ -1,6 +1,7 @@
 from sqlalchemy import String, create_engine, ForeignKey, Date, DateTime, func, Boolean, JSON
 from datetime import date, datetime
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker, relationship
+from random import shuffle
 
 engine = create_engine("sqlite:///database.db", echo=False)
 SessionLocal = sessionmaker(bind=engine)
@@ -30,8 +31,18 @@ class FantasyLeague(Base):
     members: Mapped[list["User"]] = relationship(back_populates="joinedLeagues")
     owner: Mapped["User"] = relationship(back_populates="ownedLeagues")
 
+    active: Mapped[Boolean] = mapped_column(nullable=False, default=True)
+    joinable: Mapped[Boolean] = mapped_column(nullable=False, default=True)
+
     teams: Mapped[list["FantasyTeam"]] = relationship(back_populates="league")
     matches: Mapped[list["FantasyLeagueMatch"]] = relationship(back_populates="league")
+
+    draftDate: Mapped[datetime] = mapped_column(nullable=True)
+    draftOrder: Mapped[list["FantasyTeam"]] = mapped_column(nullable=True)
+
+    def randomizeDraft(self):
+        self.draftOrder = list(self.teams)
+        shuffle(self.draftOrder)
             
 
 class FantasyLeagueMatch(Base):
@@ -61,6 +72,8 @@ class FantasyTeam(Base):
     wins: Mapped[int] = mapped_column(nullable=False, default=0)
     ties: Mapped[int] = mapped_column(nullable=False, default=0)
     losses: Mapped[int] = mapped_column(nullable=False, default=0)
+
+    active: Mapped[Boolean] = mapped_column(nullable=False, default=True)
 
     totalPlayers: Mapped[list[str] | None] = mapped_column(
         JSON,
