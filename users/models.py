@@ -43,6 +43,12 @@ class FantasyLeague(Base):
     def randomizeDraft(self):
         self.draftOrder = list(self.teams)
         shuffle(self.draftOrder)
+
+    def checkDates(date:datetime):
+        latestDraftTime = datetime(month=4, year=2026, day=15)
+        if date > latestDraftTime:
+            return False
+        return True
             
 
 class FantasyLeagueMatch(Base):
