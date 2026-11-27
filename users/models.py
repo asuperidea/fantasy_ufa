@@ -26,17 +26,41 @@ class User(Base):
 
 class FantasyLeague(Base):
     id: Mapped[int] = mapped_column(nullable=False, primary_key=True)
+    name = Mapped[str] = mapped_column(nullable=False)
     members: Mapped[list["User"]] = relationship(back_populates="joinedLeagues")
     owner: Mapped["User"] = relationship(back_populates="ownedLeagues")
 
-    teams: Mapped
+    teams: Mapped[list["FantasyTeam"]] = relationship(back_populates="league")
+    matches: Mapped[list["FantasyLeagueMatch"]] = relationship(back_populates="league")
+            
+
+class FantasyLeagueMatch(Base):
+    id: Mapped[int] = mapped_column(nullable=False, primary_key=True)
+    league_id: Mapped[int] = mapped_column(ForeignKey("fantasyleague.id"), nullable=False)
+    league: Mapped["FantasyLeague"] = relationship(back_populates="matches")
+
+    week: Mapped[str] = mapped_column(nullable=False)
+
+    homeTeam: Mapped["FantasyTeam"] = relationship(back_populates="homeMatches")
+    awayTeam: Mapped["FantasyTeam"] = relationship(back_populates="awayMatches")
+
+    homeScore: Mapped[int] = mapped_column(nullable=False)
+    awayScore: Mapped[int] = mapped_column(nullable=False)
 
 
 class FantasyTeam(Base):
     id: Mapped[int] = mapped_column(nullable=False, primary_key=True)
     user: Mapped["User"] = relationship(back_populates="fantasyTeams")
+    league: Mapped["FantasyLeague"] = relationship(back_populates="teams")
 
     name: Mapped[str] = mapped_column(nullable=False)
+
+    homeMatches: Mapped["FantasyLeagueMatch"] = relationship(back_populates="homeTeam")
+    awayMatches: Mapped["FantasyLeagueMatch"] = relationship(back_populates="awayTeam")
+
+    wins: Mapped[int] = mapped_column(nullable=False, default=0)
+    ties: Mapped[int] = mapped_column(nullable=False, default=0)
+    losses: Mapped[int] = mapped_column(nullable=False, default=0)
 
     totalPlayers: Mapped[list[str] | None] = mapped_column(
         JSON,
