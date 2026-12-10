@@ -1,7 +1,6 @@
 from models import User, FantasyTeam, FantasyLeague, init_db
 from sqlalchemy import select, exists
 from datetime import date, datetime
-from draftdateeval import checkDates
 
 # user funcs
 def newUser(email: str, session):
@@ -115,7 +114,7 @@ def setDraft(userId, leagueId, draftTime:datetime, session):
     if user.id != league.owner.id:
         raise RuntimeError("User dosn't own league!")
 
-    if not checkDates(draftTime):
+    if not league.checkDates(draftTime):
         raise RuntimeError("Draft Date too late! (hey that rhymes)")
 
     try:
