@@ -3,8 +3,8 @@ from sqlalchemy import select, exists
 from datetime import date, datetime
 
 # user funcs
-def newUser(email: str, session):
-    new = User(email=email)
+def newUser(email:str, username:str, session):
+    new = User(email=email, username=username)
 
     try:
         session.add(new)

@@ -19,6 +19,7 @@ class User(Base):
     email: Mapped[str] = mapped_column(nullable=True, unique=True)
     verifiedEmail: Mapped[bool] = mapped_column(nullable=False, default=False)
 
+    hash: Mapped[str] = mapped_column(nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime, 
         default=func.now() 
