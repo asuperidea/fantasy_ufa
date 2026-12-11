@@ -24,16 +24,21 @@ class User(Base):
         default=func.now() 
     )
 
-    joinedLeagues: Mapped[list["FantasyLeague"]] = relationship(back_populates="members")
+    joinedLeagues: Mapped[list["FantasyLeague"]] = relationship(back_populates="members", secondary="league_member_association")
     ownedLeagues: Mapped[list["FantasyLeague"]] = relationship(back_populates="owner")
+    fantasyTeams: Mapped[list["FantasyTeam"]] = relationship(back_populates="user")
 
 class FantasyLeague(Base):
     __tablename__ = "fantasyleague"
 
     id: Mapped[int] = mapped_column(nullable=False, primary_key=True)
     name: Mapped[str] = mapped_column(nullable=False)
-    members: Mapped[list["User"]] = relationship(back_populates="joinedLeagues")
+    members: Mapped[list["User"]] = relationship(
+        secondary="league_member_association", 
+        back_populates="joinedLeagues"
+    )
     owner: Mapped["User"] = relationship(back_populates="ownedLeagues")
+    owner_id: Mapped[int] = mapped_column(ForeignKey("user.id"), nullable=False)
 
     active: Mapped[bool] = mapped_column(nullable=False, default=True)
     joinable: Mapped[bool] = mapped_column(nullable=False, default=True)
@@ -90,13 +95,16 @@ class FantasyLeagueMatch(Base):
     __tablename__ = "fantasyleaguematch"
 
     id: Mapped[int] = mapped_column(nullable=False, primary_key=True)
-    league_id: Mapped[int] = mapped_column(ForeignKey("fantasyleague.id"), nullable=False)
+    leagueId: Mapped[int] = mapped_column(ForeignKey("fantasyleague.id"), nullable=False)
     league: Mapped["FantasyLeague"] = relationship(back_populates="matches")
 
     week: Mapped[str] = mapped_column(nullable=False)
 
-    homeTeam: Mapped["FantasyTeam"] = relationship(back_populates="homeMatches")
-    awayTeam: Mapped["FantasyTeam"] = relationship(back_populates="awayMatches")
+    homeId: Mapped[int] = mapped_column(ForeignKey("fantasyteam.id"), nullable=False)
+    awayId: Mapped[int] = mapped_column(ForeignKey("fantasyteam.id"), nullable=False)
+
+    homeTeam: Mapped["FantasyTeam"] = relationship(back_populates="homeMatches", foreign_keys=[homeId])
+    awayTeam: Mapped["FantasyTeam"] = relationship(back_populates="awayMatches", foreign_keys=[homeId])
 
     homeScore: Mapped[int] = mapped_column(nullable=False)
     awayScore: Mapped[int] = mapped_column(nullable=False)
@@ -107,12 +115,14 @@ class FantasyTeam(Base):
 
     id: Mapped[int] = mapped_column(nullable=False, primary_key=True)
     user: Mapped["User"] = relationship(back_populates="fantasyTeams")
+    userId: Mapped[int] = mapped_column(ForeignKey("user.id"))
     league: Mapped["FantasyLeague"] = relationship(back_populates="teams")
+    leagueId: Mapped[int] = mapped_column(ForeignKey("fantasyleague.id"), nullable=False)
 
     name: Mapped[str] = mapped_column(nullable=False)
 
-    homeMatches: Mapped["FantasyLeagueMatch"] = relationship(back_populates="homeTeam")
-    awayMatches: Mapped["FantasyLeagueMatch"] = relationship(back_populates="awayTeam")
+    homeMatches: Mapped[list["FantasyLeagueMatch"]] = relationship(back_populates="homeTeam", foreign_keys=[FantasyLeagueMatch.homeId])
+    awayMatches: Mapped[list["FantasyLeagueMatch"]] = relationship(back_populates="awayTeam", foreign_keys=[FantasyLeagueMatch.homeId])
 
     wins: Mapped[int] = mapped_column(nullable=False, default=0)
     ties: Mapped[int] = mapped_column(nullable=False, default=0)
@@ -137,6 +147,12 @@ class FantasyTeam(Base):
         nullable=True,
         info={"max_length": 3},
     )
+
+class LeagueMemberAssociation(Base):
+    __tablename__ = "league_member_association"
+    
+    userId: Mapped[int] = mapped_column(ForeignKey("user.id"), primary_key=True)
+    leagueId: Mapped[int] = mapped_column(ForeignKey("fantasyleague.id"), primary_key=True)
 
 def init_db():
     Base.metadata.create_all(engine)
