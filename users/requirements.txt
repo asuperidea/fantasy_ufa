@@ -1,0 +1,5 @@
+sqlalchemy
+fastapi
+argon2-cffi
+jwt
+dotenv
