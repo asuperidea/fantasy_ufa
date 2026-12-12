@@ -27,6 +27,13 @@ def userVerifyEmail(userId: str, session):
     except Exception:
         raise RuntimeError("Error verifing user. ")
 
+def userExists(email:str, username:str, session) -> bool: 
+        stmt = select(User).where(User.email == email and User.username==username)
+        user = session.scalar(stmt)
+
+        if not user:
+            return False
+        return True
 
 # league funcs 
 
