@@ -26,3 +26,9 @@ def decode(token, key):
         return "Expired Token"
     except jwt.InvalidTokenError:
         return "Invalid Token"
+
+def checkToken(token, key):
+    decoded = decode(token, key)
+    if (decoded != "Expired Token" and decoded != "Invalid Token"):
+        return True
+    return False
