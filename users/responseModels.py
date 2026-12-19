@@ -12,3 +12,6 @@ class SignUpReturn(BaseModel):
     username:str
     email:str
     jwt:str
+
+class LogInReturn(BaseModel):
+    jwt:str
