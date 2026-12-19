@@ -3,8 +3,9 @@ import jwt
 import os
 from dotenv import load_dotenv
 
-load_dotenv()
-JWT_KEY = os.getenv("JWT_KEY")
+def getKey():
+    load_dotenv()
+    return os.getenv("JWT_KEY")
 
 
 def create(key, subject, id, email):
@@ -12,7 +13,7 @@ def create(key, subject, id, email):
         "sub": f"{subject}",
         "id": f"{id}",
         "email": f"{email}",
-        "exp": datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=1),
+        "exp": datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=24),
         "iat": datetime.datetime.now(datetime.timezone.utc)
         }
     token = jwt.encode(payload, key, algorithm="HS256")
