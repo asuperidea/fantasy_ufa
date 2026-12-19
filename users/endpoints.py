@@ -40,7 +40,7 @@ def signup(payload: responseModels.SignUpAccept, db = Depends(get_db)):
     try:
         hash = encryption.hashPassword(payload.password)
         id = database.newUser(payload.email, payload.username, hash, db)
-        jwt = webtokens.create(webtokens.getKey(), "Log In Verify | FantasyUFA", id, payload.email)
+        jwt = webtokens.create(webtokens.getKey(), "Sign Up Verify | FantasyUFA", id, payload.email)
         return responseModels.SignUpReturn(
             username = payload.username, 
             email=payload.email,
@@ -49,3 +49,20 @@ def signup(payload: responseModels.SignUpAccept, db = Depends(get_db)):
     except Exception as e:
         print(e)
         raise HTTPException(status_code=400, detail="Error adding user")
+
+@app.post("/login")
+def login(payload: responseModels.SignUpAccept, db = Depends(get_db)):
+    user = database.userExists(payload.email, payload.username, db)
+    if not user:
+        raise HTTPException(status_code=404, detail="User dosn't exist")
+
+    if encryption.verifyPassword(user.hash, payload.password):
+        return responseModels.LogInReturn(
+            jwt=webtokens.create(
+                webtokens.getKey(),
+                "Log In Verify | FantasyUFA",
+                user.id,
+                payload.email
+            )
+        )
+    
