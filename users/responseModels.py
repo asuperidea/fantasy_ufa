@@ -15,3 +15,8 @@ class SignUpReturn(BaseModel):
 
 class LogInReturn(BaseModel):
     jwt:str
+
+class newLeagueAccept(BaseModel):
+    jwt:str
+    leagueId:str = Field(..., min_length=10)
+    teamName:str = Field(..., min_length=5, max_length=25)

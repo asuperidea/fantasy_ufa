@@ -1,7 +1,6 @@
 from models import User, FantasyTeam, FantasyLeague, init_db
 from sqlalchemy import select, exists
 from datetime import date, datetime
-import secrets
 
 # user funcs
 def newUser(email:str, username:str, hash:str, session):
@@ -48,7 +47,6 @@ def newLeague(userId, name, session):
     new = FantasyLeague(
         name=name,
         owner=owner,
-        code=secrets.token_urlsafe(10)
     )
 
     try:
