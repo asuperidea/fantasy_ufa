@@ -105,7 +105,7 @@ class FantasyLeagueMatch(Base):
     awayId: Mapped[int] = mapped_column(ForeignKey("fantasyteam.id"), nullable=False)
 
     homeTeam: Mapped["FantasyTeam"] = relationship(back_populates="homeMatches", foreign_keys=[homeId])
-    awayTeam: Mapped["FantasyTeam"] = relationship(back_populates="awayMatches", foreign_keys=[homeId])
+    awayTeam: Mapped["FantasyTeam"] = relationship(back_populates="awayMatches", foreign_keys=[awayId])
 
     homeScore: Mapped[int] = mapped_column(nullable=False)
     awayScore: Mapped[int] = mapped_column(nullable=False)
@@ -123,7 +123,7 @@ class FantasyTeam(Base):
     name: Mapped[str] = mapped_column(nullable=False)
 
     homeMatches: Mapped[list["FantasyLeagueMatch"]] = relationship(back_populates="homeTeam", foreign_keys=[FantasyLeagueMatch.homeId])
-    awayMatches: Mapped[list["FantasyLeagueMatch"]] = relationship(back_populates="awayTeam", foreign_keys=[FantasyLeagueMatch.homeId])
+    awayMatches: Mapped[list["FantasyLeagueMatch"]] = relationship(back_populates="awayTeam", foreign_keys=[FantasyLeagueMatch.awayId])
 
     wins: Mapped[int] = mapped_column(nullable=False, default=0)
     ties: Mapped[int] = mapped_column(nullable=False, default=0)
