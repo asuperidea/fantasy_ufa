@@ -1,4 +1,4 @@
-from sqlalchemy import String, create_engine, ForeignKey, Date, DateTime, func, JSON
+from sqlalchemy import String, create_engine, ForeignKey, Date, DateTime, func, JSON, UniqueConstraint
 from datetime import date, datetime
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker, relationship
 from random import shuffle
@@ -35,8 +35,8 @@ class FantasyLeague(Base):
     id: Mapped[int] = mapped_column(nullable=False, primary_key=True)
     name: Mapped[str] = mapped_column(nullable=False)
     members: Mapped[list["User"]] = relationship(
-        secondary="league_member_association", 
-        back_populates="joinedLeagues"
+        secondary="league_member_association",
+        back_populates="joinedLeagues",
     )
     owner: Mapped["User"] = relationship(back_populates="ownedLeagues")
     owner_id: Mapped[int] = mapped_column(ForeignKey("user.id"), nullable=False)
@@ -48,49 +48,28 @@ class FantasyLeague(Base):
     matches: Mapped[list["FantasyLeagueMatch"]] = relationship(back_populates="league")
 
     draftDate: Mapped[datetime] = mapped_column(nullable=True)
-    draftOrder: Mapped[list["FantasyTeam"]] = relationship()
+    draftSlots: Mapped[list["DraftSlot"]] = relationship(
+        back_populates="league",
+        order_by="DraftSlot.position",
+        cascade="all, delete-orphan",
+    )
 
-    def randomizeDraft(self):
-        self.draftOrder = list(self.teams)
-        shuffle(self.draftOrder)
+    @property
+    def draftOrder(self) -> list["FantasyTeam"]:
+        return [slot.team for slot in self.draftSlots]
 
-    def checkDates(date:datetime):
-        latestDraftTime = datetime(month=4, year=2026, day=15)
-        if date > latestDraftTime:
-            return False
-        return True
+    def randomizeDraft(self, session):
+        shuffled_teams = list(self.teams)
+        shuffle(shuffled_teams)
 
-    def createMatches(self, session, weeks=14):
-        teams = list(self.teams)
-        if len(teams) < 2 or weeks <= 0:
-            return []
+        # Clear existing slots before inserting new positions
+        self.draftSlots.clear()
+        session.flush()
 
-        rotation = teams + ([None] if len(teams) % 2 else [])
-        rounds = []
-        for i in range(len(rotation) - 1):
-            pairings = []
-            for index in range(len(rotation) // 2):
-                first = rotation[index]
-                second = rotation[-(index + 1)]
-                if first is not None and second is not None:
-                    pairings.append((first, second))
-            rounds.append(pairings)
-            rotation = [rotation[0], rotation[-1], *rotation[1:-1]]
-
-        matches = []
-        for week_index in range(weeks):
-            for home_team, away_team in rounds[week_index % len(rounds)]:
-                match = FantasyLeagueMatch(
-                    league=self,
-                    week=str(week_index + 1),
-                    homeTeam=home_team,
-                    awayTeam=away_team,
-                    homeScore=0,
-                    awayScore=0,
-                )
-                session.add(match)
-                matches.append(match)
-        return matches
+        for index, team in enumerate(shuffled_teams, start=1):
+            self.draftSlots.append(
+                DraftSlot(league=self, team=team, position=index)
+            )
 
 class FantasyLeagueMatch(Base):
     __tablename__ = "fantasyleaguematch"
@@ -148,6 +127,21 @@ class FantasyTeam(Base):
         nullable=True,
         info={"max_length": 3},
     )
+
+class DraftSlot(Base):
+    __tablename__ = "draft_slot"
+    __table_args__ = (
+        UniqueConstraint("league_id", "position", name="uq_draft_slot_league_position"),
+        UniqueConstraint("league_id", "team_id", name="uq_draft_slot_league_team"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    league_id: Mapped[int] = mapped_column(ForeignKey("fantasyleague.id"), nullable=False)
+    team_id: Mapped[int] = mapped_column(ForeignKey("fantasyteam.id"), nullable=False)
+    position: Mapped[int] = mapped_column(nullable=False)
+
+    league: Mapped["FantasyLeague"] = relationship(back_populates="draftSlots")
+    team: Mapped["FantasyTeam"] = relationship()
 
 class LeagueMemberAssociation(Base):
     __tablename__ = "league_member_association"
