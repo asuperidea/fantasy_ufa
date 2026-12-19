@@ -9,10 +9,10 @@ def hashPassword(password:str):
 
     return ph.hash(password)
 
-def verifyPassword(hash:str):
+def verifyPassword(hash:str, password:str):
     ph = PasswordHasher()
     try:
-        ph.verify(hash, "correct horse battery staple")
+        ph.verify(hash, password)
         return True
 
     except VerifyMismatchError:
