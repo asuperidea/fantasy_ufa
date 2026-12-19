@@ -8,11 +8,12 @@ def getKey():
     return os.getenv("JWT_KEY")
 
 
-def create(key, subject, id, email):
+def create(key, subject, id, email, username):
     payload = {
         "sub": f"{subject}",
         "id": f"{id}",
         "email": f"{email}",
+        "username": f"{username}",
         "exp": datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=24),
         "iat": datetime.datetime.now(datetime.timezone.utc)
         }
