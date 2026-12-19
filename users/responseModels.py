@@ -3,9 +3,10 @@ import jwt
 from pydantic import BaseModel, EmailStr, Field
 
 class SignUpAccept(BaseModel):
-    username: str
-    email: str
-    password: str
+    username: str = Field(..., min_length=3, max_length=20)
+    email: EmailStr
+    password: str = Field(..., min_length=7, max_length=50)
+
 
 class SignUpReturn(BaseModel):
     username:str
