@@ -11,6 +11,7 @@ def newUser(email:str, username:str, hash:str, session):
     try:
         session.add(new)
         session.commit()
+        return new.id
     except Exception:
         raise RuntimeError("Error adding new user. ")
 
