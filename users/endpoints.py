@@ -103,10 +103,26 @@ def newLeague(payload: responseModels.newLeagueAccept, db = Depends(get_db)):
             leagueId=id
         )
 
-    except Exception as _:
-        print(_)
+    except Exception:
+        raise HTTPException(status_code=400, detail="An error occured while creating league")
+
+
+
+@app.post("/leagues/join")
+def joinLeague(payload: responseModels.joinLeagueAccept, db=Depends(get_db)):
+    user = checkUser(payload.jwt, db)
+
+    try:
+        teamId = database.joinLeague(
+            user.id,
+            payload.leagueId,
+            payload.teamName,
+            db
+        )
+
+        return {
+            "teamId": teamId,
+            "leagueId": payload.leagueId
+        }
+    except Exception:
         raise HTTPException(status_code=400, detail="An error occured while joining league")
-
-
-
-#@app.post("/leagues/join")

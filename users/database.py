@@ -52,7 +52,7 @@ def newLeague(userId, name, session):
     try:
         session.add(new)
         session.commit()
-        
+
         return new.id
     except Exception:
         raise RuntimeError("Error adding new league. ")
@@ -94,6 +94,7 @@ def joinLeague(userId, leagueId, teamName, session):
         league.teams.append(new)
         session.add(new)
         session.commit()
+        return new.id
     except Exception:
         raise RuntimeError("Error joining league.")
 

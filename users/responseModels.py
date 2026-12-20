@@ -22,3 +22,8 @@ class newLeagueAccept(BaseModel):
 
 class newLeagueReturn(BaseModel):
     leagueId:int
+
+class joinLeagueAccept(BaseModel):
+    jwt:str
+    leagueId:int
+    teamName:str = Field(..., min_length=5, max_length=30)
