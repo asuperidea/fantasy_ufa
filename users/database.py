@@ -90,11 +90,13 @@ def joinLeague(userId, leagueId, teamName, session):
         league = league,
     )
     try:
-        league.members.append(user)
-        league.teams.append(new)
         session.add(new)
+        if user not in league.members:
+            league.members.append(user)
+        league.teams.append(new)
         session.commit()
-        return new.id
+    except IntegrityError:
+        session.rollback()
     except Exception:
         raise RuntimeError("Error joining league.")
 
@@ -108,6 +110,9 @@ def leaveLeague(userId, leagueId, teamId, session):
 
     if user.id == league.owner.id:
         raise RuntimeError("Owner cannot leave own league")
+
+    if user.id != team.userId:
+        raise RuntimeError("This user dosn't manage this team")
 
     try:
         league.members.remove(user)

@@ -143,3 +143,21 @@ def closeLeague(payload: responseModels.closeLeagueAccept, db=Depends(get_db)):
         }
     except Exception:
         raise HTTPException(status_code=400, detail="An error occured while closing league")
+
+@app.post("/league/leave")
+def closeLeague(payload: responseModels.leaveLeagueAccept, db=Depends(get_db)):
+    user = checkUser(payload.jwt, db)
+
+    try:
+        database.leaveLeague(
+            user.id,
+            payload.leagueId,
+            payload.teamId,
+            db
+        )
+
+        return {
+            "success": True
+        }
+    except Exception as e:
+        raise HTTPException(status_code=400, detail="An error occured while leaving league")

@@ -31,3 +31,8 @@ class joinLeagueAccept(BaseModel):
 class closeLeagueAccept(BaseModel):
     jwt:str
     leagueId:int
+
+class leaveLeagueAccept(BaseModel):
+    jwt:str
+    leagueId:int
+    teamId:int
