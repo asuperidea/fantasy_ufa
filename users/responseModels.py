@@ -18,5 +18,5 @@ class LogInReturn(BaseModel):
 
 class newLeagueAccept(BaseModel):
     jwt:str
-    leagueId:str = Field(..., min_length=10)
+    leagueId:int
     teamName:str = Field(..., min_length=5, max_length=25)
