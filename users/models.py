@@ -44,7 +44,7 @@ class FantasyLeague(Base):
     active: Mapped[bool] = mapped_column(nullable=False, default=True)
     joinable: Mapped[bool] = mapped_column(nullable=False, default=True)
 
-    teams: Mapped[list["FantasyTeam"]] = relationship(back_populates="league")
+    teams: Mapped[list["FantasyTeam"]] = relationship(back_populates="league", cascade="all, delete-orphan",)
     matches: Mapped[list["FantasyLeagueMatch"]] = relationship(back_populates="league")
 
     draftDate: Mapped[datetime] = mapped_column(nullable=True)
