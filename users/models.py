@@ -71,6 +71,17 @@ class FantasyLeague(Base):
                 DraftSlot(league=self, team=team, position=index)
             )
 
+    def getStandings(self, session) -> dict:
+        standings={}
+        for team in list(self.teams):
+            standings[team.id] = {
+                "wins": team.wins,
+                "losses": team.losses,
+                "ties": team.ties
+            }
+
+        return standings
+
 class FantasyLeagueMatch(Base):
     __tablename__ = "fantasyleaguematch"
 
