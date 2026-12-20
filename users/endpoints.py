@@ -25,7 +25,22 @@ def get_db():
     finally:
         db.close()
 
+def checkUser(jwt:str, session):
+    token = webtokens.decode(jwt, webtokens.getKey())
 
+    if webtokens.checkToken(jwt, webtokens.getKey()):
+        user = database.userExists(
+            email=token["email"],
+            username=token["username"],
+            session=session
+        )
+        if user:
+            return user
+        else:
+            raise HTTPException(status_code=404, detail="User dosn't exist")
+    else:
+        raise HTTPException(status_code=401, detail="Invalid JWT")
+    
 @app.get("/")
 def root():
     return {
@@ -40,7 +55,13 @@ def signup(payload: responseModels.SignUpAccept, db = Depends(get_db)):
     try:
         hash = encryption.hashPassword(payload.password)
         id = database.newUser(payload.email, payload.username, hash, db)
-        jwt = webtokens.create(webtokens.getKey(), "Sign Up Verify | FantasyUFA", id, payload.email)
+        jwt = webtokens.create(
+            key=webtokens.getKey(), 
+            subject="Sign Up Verify | FantasyUFA", 
+            id=id, 
+            email=payload.email,
+            username=payload.username
+        )
         return responseModels.SignUpReturn(
             username = payload.username, 
             email=payload.email,
@@ -59,10 +80,33 @@ def login(payload: responseModels.SignUpAccept, db = Depends(get_db)):
     if encryption.verifyPassword(user.hash, payload.password):
         return responseModels.LogInReturn(
             jwt=webtokens.create(
-                webtokens.getKey(),
-                "Log In Verify | FantasyUFA",
-                user.id,
-                payload.email
+                key=webtokens.getKey(),
+                subject="Log In Verify | FantasyUFA",
+                id=user.id,
+                email=payload.email,
+                username=payload.username
             )
         )
-    
+
+@app.post("/league/new")
+def newLeague(payload: responseModels.newLeagueAccept, db = Depends(get_db)):
+
+    user = checkUser(payload.jwt, db)
+
+    try:    
+        id = database.newLeague(
+            user.id, 
+            payload.leagueName,
+            db
+        )
+        return responseModels.newLeagueReturn(
+            leagueId=id
+        )
+
+    except Exception as _:
+        print(_)
+        raise HTTPException(status_code=400, detail="An error occured while joining league")
+
+
+
+#@app.post("/leagues/join")

@@ -33,7 +33,6 @@ class FantasyLeague(Base):
     __tablename__ = "fantasyleague"
 
     id: Mapped[int] = mapped_column(nullable=False, primary_key=True)
-    code: Mapped[str] = mapped_column(nullable=False)
     name: Mapped[str] = mapped_column(nullable=False)
     members: Mapped[list["User"]] = relationship(
         secondary="league_member_association",
