@@ -108,7 +108,7 @@ def newLeague(payload: responseModels.newLeagueAccept, db = Depends(get_db)):
 
 
 
-@app.post("/leagues/join")
+@app.post("/league/join")
 def joinLeague(payload: responseModels.joinLeagueAccept, db=Depends(get_db)):
     user = checkUser(payload.jwt, db)
 
@@ -126,3 +126,20 @@ def joinLeague(payload: responseModels.joinLeagueAccept, db=Depends(get_db)):
         }
     except Exception:
         raise HTTPException(status_code=400, detail="An error occured while joining league")
+
+@app.post("/league/close")
+def closeLeague(payload: responseModels.closeLeagueAccept, db=Depends(get_db)):
+    user = checkUser(payload.jwt, db)
+
+    try:
+        database.closeLeague(
+            payload.leagueId,
+            user.id,
+            db
+        )
+
+        return {
+            "success": True
+        }
+    except Exception:
+        raise HTTPException(status_code=400, detail="An error occured while closing league")
