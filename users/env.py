@@ -9,4 +9,4 @@ def getAllowedHosts() -> list:
 
 def getLatestDraftDate() -> str:
     load_dotenv()
-    return os.getenv("LATEST_DRAFT_DAY")
+    return os.getenv("LATEST_DRAFT_DATE")

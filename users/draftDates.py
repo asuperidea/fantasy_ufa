@@ -1,9 +1,9 @@
-import datetime
+from datetime import datetime
 import env
 
-def checkDraft(date:datetime.datetime) -> bool:
+def checkDraft(date:datetime) -> bool:
     latest = datetime.strptime(
-        env.getLatestDraftDate, 
+        env.getLatestDraftDate(), 
         "%m/%d/%Y %H:%M:%S")
 
     if date > latest:

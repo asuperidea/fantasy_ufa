@@ -161,3 +161,24 @@ def closeLeague(payload: responseModels.leaveLeagueAccept, db=Depends(get_db)):
         }
     except Exception as e:
         raise HTTPException(status_code=400, detail="An error occured while leaving league")
+
+@app.post("/league/setdraft")
+def setDraft(payload: responseModels.setDraftAccept, db=Depends(get_db)):
+    user = checkUser(payload.jwt, db)
+
+    try:
+        database.setDraft(
+            user.id,
+            payload.leagueId,
+            payload.date,
+            db
+        )
+
+        return {
+            "success": True
+        }
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Requested date is not in allowd range")
+    except Exception:
+        raise HTTPException(status_code=400, detail="An error occured")
+    

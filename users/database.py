@@ -133,15 +133,16 @@ def setDraft(userId, leagueId, draftTime:datetime, session):
     if user.id != league.owner.id:
         raise RuntimeError("User dosn't own league!")
 
-    if not draftDates.checkDates(draftTime):
-        raise RuntimeError("Draft Date too late! (hey that rhymes)")
+    if not draftDates.checkDraft(draftTime):
+        raise ValueError("Draft Date not in allowed window")
 
     try:
         league.draftDate=draftTime
         league.joinable = False
-        league.randomizeDraft()
+        league.randomizeDraft(session)
         session.commit()
-    except Exception:
+    except Exception as e:
+        print(e)
         raise RuntimeError("Error setting draft order")
 
     
