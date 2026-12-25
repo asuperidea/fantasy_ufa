@@ -181,4 +181,27 @@ def setDraft(payload: responseModels.setDraftAccept, db=Depends(get_db)):
         raise HTTPException(status_code=400, detail="Requested date is not in allowd range")
     except Exception:
         raise HTTPException(status_code=400, detail="An error occured")
-    
+
+
+# get endpoints
+
+@app.get("/user/leagues")
+def getLeagues(jwt:str, db=Depends(get_db)):
+    user = checkUser(jwt, db)
+    leagues = database.getUserLeagues(user.id, db)
+    toReturn = []
+
+    for l in leagues:
+        data = database.getLeagueData(l["leagueId"], db)
+        data["userTeamId"] = l["teamId"]
+        data["userTeamName"] = l["teamName"]
+        data["owned"] = True
+
+        if data["ownerId"] != user.id:
+            data["owned"] = False
+        
+        data.pop("ownerId")
+
+        toReturn.append(data)
+
+    return toReturn

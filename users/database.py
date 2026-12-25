@@ -2,6 +2,7 @@ from models import User, FantasyTeam, FantasyLeague, init_db
 from sqlalchemy import select, exists
 from datetime import date, datetime
 import draftDates
+from sqlite3 import IntegrityError 
 
 # user funcs
 def newUser(email:str, username:str, hash:str, session):
@@ -128,7 +129,7 @@ def setDraft(userId, leagueId, draftTime:datetime, session):
     league = session.get(FantasyLeague, leagueId)
 
     if not user or not league:
-        raise RuntimeError("UserID or LeagueID or TeamID Invalid!")
+        raise RuntimeError("UserID or LeagueID Invalid!")
     
     if user.id != league.owner.id:
         raise RuntimeError("User dosn't own league!")
@@ -141,8 +142,37 @@ def setDraft(userId, leagueId, draftTime:datetime, session):
         league.joinable = False
         league.randomizeDraft(session)
         session.commit()
-    except Exception as e:
-        print(e)
+    except Exception:
         raise RuntimeError("Error setting draft order")
 
-    
+def getUserLeagues(userId, session):
+    toReturn = []
+
+    user = session.get(User, userId)
+
+    if not user:
+        raise RuntimeError("UserID Invalid!")
+    for i in user.joinedLeagues:
+        stmt = select(FantasyTeam).where(FantasyTeam.userId == userId, FantasyTeam.leagueId == i.id)
+        team = session.scalars(stmt).first()
+        toReturn.append({
+            "leagueId": i.id,
+            "teamId": team.id,
+            "teamName": team.name
+        })
+    return toReturn
+
+def getLeagueData(leagueId, session):
+    league = session.get(FantasyLeague, leagueId)
+
+    if not league:
+        raise RuntimeError("LeagueID Invalid!")
+
+    return {
+            "leagueId":league.id,
+            "ownerId":league.owner_id,
+            "name": league.name,
+            "active": league.active,
+            "joinable": league.joinable,
+            "numberOfTeams": len(league.teams)
+        }
