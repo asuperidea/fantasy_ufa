@@ -162,17 +162,71 @@ def getUserLeagues(userId, session):
         })
     return toReturn
 
+def editTeamRoster(teamId, userId, rosterData:dict, session):
+    user = session.get(User, userId)
+    team = session.get(FantasyTeam, teamId)
+
+    if not user or not team:
+        raise RuntimeError("User or team ID invalid")
+    if userId != team.userId:
+        raise RuntimeError("User dosn't own team")
+
+    
+
+def getTeamData(teamId, session):
+    team = session.get(FantasyTeam, teamId)
+
+    if not team:
+        raise RuntimeError("Invalid TeamID")
+
+    m = []
+
+    for i in team.homeMatches + team.awayMatches:
+        m.append(i.id)
+
+    return{
+        "leagueId": team.leagueId,
+        "name": team.name,
+        "wins": team.wins,
+        "ties": team.ties,
+        "losses": team.losses,
+        "active": team.active,
+        "roster": {
+            "starters": team.startingPlayers,
+            "reserves": team.reservePlayers
+        },
+        "matchIds": m,
+    }
+
 def getLeagueData(leagueId, session):
     league = session.get(FantasyLeague, leagueId)
 
     if not league:
-        raise RuntimeError("LeagueID Invalid!")
+        raise RuntimeError("League ID invalid")
+    
+    m=[]
+    for i in league.matches:
+        m.append(i.id)
 
+    t=[]
+    for i in league.teams:
+        t.append(i.id)
     return {
-            "leagueId":league.id,
-            "ownerId":league.owner_id,
-            "name": league.name,
-            "active": league.active,
-            "joinable": league.joinable,
-            "numberOfTeams": len(league.teams)
+        "name": league.name,
+        "active": league.active,
+        "joinable": league.joinable,
+        "teams": {
+            "ids": t,
+            "amount": len(league.teams)
+        },
+        "matches":{
+            "ids": m,
+            "amount": len(league.matches)
+        },
+        "standings": league.getStandings(),
+        "draft": {
+            "date": league.draftDate,
+            "datePassed": (league.draftDate < datetime.now()),
+            "draftOrder": league.draftOrder()
         }
+    }

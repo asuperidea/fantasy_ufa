@@ -205,3 +205,11 @@ def getLeagues(jwt:str, db=Depends(get_db)):
         toReturn.append(data)
 
     return toReturn
+
+@app.get("/team/{teamId}")
+def getTeam(jwt:str, teamId:int, db=Depends(get_db)):
+    checkUser(jwt, db)
+    try:
+        return database.getTeamData(teamId, db)
+    except Exception:
+        raise HTTPException(status_code=400, detail="An Error Happend")

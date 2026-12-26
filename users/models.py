@@ -53,7 +53,8 @@ class FantasyLeague(Base):
         order_by="DraftSlot.position",
         cascade="all, delete-orphan",
     )
-
+    draftActive: Mapped[bool] = mapped_column(nullable=False, default=False)
+    draftHistory: Mapped[list["DraftPick"]] = mapped_column(back_populates="league")
     @property
     def draftOrder(self) -> list["FantasyTeam"]:
         return [slot.team for slot in self.draftSlots]
@@ -70,8 +71,9 @@ class FantasyLeague(Base):
             self.draftSlots.append(
                 DraftSlot(league=self, team=team, position=index)
             )
+        self.joinable = False
 
-    def getStandings(self, session) -> dict:
+    def getStandings(self) -> dict:
         standings={}
         for team in list(self.teams):
             standings[team.id] = {
@@ -139,6 +141,8 @@ class FantasyTeam(Base):
         info={"max_length": 3},
     )
 
+    draftPicks: Mapped["DraftPick"] = relationship(back_populates="team")
+
 class DraftSlot(Base):
     __tablename__ = "draft_slot"
     __table_args__ = (
@@ -153,6 +157,16 @@ class DraftSlot(Base):
 
     league: Mapped["FantasyLeague"] = relationship(back_populates="draftSlots")
     team: Mapped["FantasyTeam"] = relationship()
+
+class DraftPick(Base):
+    __tablename__ = "draftpick"
+
+    league: Mapped["FantasyLeague"] = relationship(back_populates="draftPicks")
+    team: Mapped["FantasyTeam"] = relationship(back_populates="draftPicks")
+    league_id: Mapped[int] = mapped_column(ForeignKey("fantasyleague.id"), nullable=False)
+    team_id: Mapped[int] = mapped_column(ForeignKey("fantasyteam.id"), nullable=False)
+
+    pickNumber: Mapped[int] = mapped_column(nullable=False)
 
 class LeagueMemberAssociation(Base):
     __tablename__ = "league_member_association"

@@ -48,3 +48,8 @@ class setDraftAccept(BaseModel):
         if isinstance(v, str):
             return datetime.strptime(v, "%m/%d/%Y %H:%M:%S")
         return v
+
+class editRosterAccept(BaseModel):
+    jwt:str
+    teamId:int
+    
